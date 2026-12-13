@@ -1,7 +1,7 @@
 {
   "name": "bible-ai-projector",
   "productName": "Bible AI Projector",
-  "version": "0.2.0",
+  "version": "0.2.1",
   "description": "Offline Bible verse projection for church services with voice activation (KJV).",
   "main": "src/main.js",
   "scripts": {
@@ -85,7 +85,8 @@
         "repo": "bible-ai-projector-releases",
         "releaseType": "release"
       }
-    ]
+    ],
+    "afterPack": "scripts/adhoc-sign.js"
   },
   "dependencies": {
     "electron-updater": "^6.8.11"
