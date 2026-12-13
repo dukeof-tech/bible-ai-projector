@@ -11,8 +11,10 @@ const { parseReferences } = require('./core/reference-parser');
 const ROOT = path.join(__dirname, '..');
 const SERVED = ['src/renderer', 'models'];
 // Developer self-test: BIBLE_AI_SELFTEST=file1.wav,file2.wav npm start
-const SELFTEST = (process.env.BIBLE_AI_SELFTEST || '').split(',').filter(Boolean);
-if (SELFTEST.length) SERVED.push('test/fixtures');
+const SELFTEST = (process.env.BIBLE_AI_SELFTEST || '')
+  .split(',')
+  .filter(Boolean)
+  .map((f) => (path.isAbsolute(f) ? f : path.join(ROOT, 'test', 'fixtures', f)));
 
 // app://bible/... serves local files with the headers WebAssembly threads need.
 protocol.registerSchemesAsPrivileged([
@@ -100,7 +102,7 @@ function publicState() {
     settings,
     displays: listDisplays(),
     model: activeModel(),
-    selfTest: SELFTEST.map((f) => `app://bible/test/fixtures/${path.basename(f)}`),
+    selfTest: SELFTEST.map((_f, i) => `app://bible/selftest/${i}`),
     selfTestSettings: !!process.env.BIBLE_AI_SELFTEST_SETTINGS,
   };
 }
@@ -315,6 +317,9 @@ function registerIpc() {
 function serveFile(request) {
   const url = new URL(request.url);
   const rel = decodeURIComponent(url.pathname).replace(/^\/+/, '');
+  if (rel.startsWith('selftest/') && SELFTEST[Number(rel.slice(9))]) {
+    return net.fetch(pathToFileURL(SELFTEST[Number(rel.slice(9))]).toString());
+  }
   if (rel.startsWith('user-backgrounds/')) {
     const file = path.join(userBgDir(), path.basename(rel));
     if (!IMAGE_EXT.test(file) || !fs.existsSync(file)) return new Response('Not found', { status: 404 });
