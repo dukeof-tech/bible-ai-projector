@@ -1,0 +1,82 @@
+{
+  "name": "bible-ai-projector",
+  "productName": "Bible AI Projector",
+  "version": "0.1.0",
+  "description": "Offline Bible verse projection for church services with voice activation (KJV).",
+  "main": "src/main.js",
+  "scripts": {
+    "start": "electron .",
+    "test": "node --test test/*.test.js",
+    "postinstall": "node scripts/vendor.js",
+    "download-model": "node scripts/download-model.js",
+    "dist:mac": "node scripts/vendor.js && electron-builder --mac --x64 --arm64",
+    "dist:win": "node scripts/vendor.js && electron-builder --win --x64",
+    "dist": "node scripts/vendor.js && electron-builder --mac --win"
+  },
+  "license": "MIT",
+  "devDependencies": {
+    "@huggingface/transformers": "4.3.2",
+    "electron": "^45.7.0",
+    "electron-builder": "^26.18.0"
+  },
+  "author": {
+    "name": "Bible AI Projector"
+  },
+  "build": {
+    "appId": "org.bibleai.projector",
+    "productName": "Bible AI Projector",
+    "copyright": "KJV text is in the public domain.",
+    "directories": {
+      "output": "dist",
+      "buildResources": "build"
+    },
+    "files": [
+      "src/**/*",
+      "!src/renderer/dev-bench.html",
+      "data/**/*",
+      "models/active-model.json",
+      "models/onnx-community/moonshine-base-ONNX/**/*",
+      "package.json"
+    ],
+    "asarUnpack": [
+      "models/**",
+      "src/renderer/vendor/**"
+    ],
+    "mac": {
+      "category": "public.app-category.productivity",
+      "target": [
+        {
+          "target": "dmg"
+        }
+      ],
+      "icon": "build/icon.png",
+      "identity": null,
+      "extendInfo": {
+        "NSMicrophoneUsageDescription": "Bible AI Projector listens to the preacher to put Bible verses on screen. Audio never leaves this computer."
+      }
+    },
+    "dmg": {
+      "title": "Bible AI Projector ${version}",
+      "artifactName": "Bible-AI-Projector-${version}-mac-${arch}.${ext}"
+    },
+    "win": {
+      "target": [
+        {
+          "target": "nsis",
+          "arch": [
+            "x64"
+          ]
+        }
+      ],
+      "icon": "build/icon.png"
+    },
+    "nsis": {
+      "oneClick": false,
+      "perMachine": false,
+      "allowToChangeInstallationDirectory": true,
+      "createDesktopShortcut": true,
+      "shortcutName": "Bible AI Projector",
+      "artifactName": "Bible-AI-Projector-${version}-windows-setup.${ext}"
+    }
+  }
+}

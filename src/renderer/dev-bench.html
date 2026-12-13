@@ -1,0 +1,29 @@
+<!DOCTYPE html>
+<html><head><meta charset="utf-8"><title>Speech benchmark</title></head>
+<body style="background:#111;color:#eee;font:14px monospace">
+<pre id="out"></pre>
+<script type="module">
+// Developer benchmark: BIBLE_AI_BENCH=1 BIBLE_AI_SELFTEST=sermon.wav npx electron .
+const log = (...a) => { console.log(a.join(' ')); document.getElementById('out').textContent += a.join(' ') + '\n'; };
+const params = new URLSearchParams(location.search);
+const device = params.get('device') || 'wasm';
+const state = await window.api.invoke('get-state');
+const modelId = params.get('model') || state.model;
+log('crossOriginIsolated', self.crossOriginIsolated, 'cores', navigator.hardwareConcurrency, 'model', modelId, 'device', device);
+const w = new Worker(new URL('./speech-worker.js', import.meta.url), { type: 'module' });
+let resolve;
+w.onmessage = (e) => { if (e.data.type === 'log') log('worker:', e.data.message); if (e.data.type !== 'progress' && e.data.type !== 'log') resolve(e.data); };
+const call = (m, t) => new Promise((r) => { resolve = r; w.postMessage(m, t || []); });
+const t0 = performance.now();
+log('load', JSON.stringify(await call({ type: 'load', modelId, device })));
+const ctx = new AudioContext({ sampleRate: 16000 });
+const buf = await ctx.decodeAudioData(await (await fetch(state.selfTest[0])).arrayBuffer());
+const pcm = buf.getChannelData(0);
+for (const sec of [2, 5, 10]) {
+  const a = pcm.slice(16000 * 6, 16000 * (6 + sec));
+  const r = await call({ type: 'transcribe', id: sec, audio: a }, [a.buffer]);
+  log(`${sec}s ->`, r.ms, 'ms', JSON.stringify(r.text || r.message));
+}
+await window.api.invoke('selftest-done', { bench: true });
+</script>
+</body></html>

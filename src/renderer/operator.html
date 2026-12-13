@@ -1,0 +1,124 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Bible AI Projector — Operator</title>
+<meta http-equiv="Content-Security-Policy" content="default-src 'self' app:; style-src 'self' 'unsafe-inline' app:; script-src 'self' app: blob: 'wasm-unsafe-eval'; worker-src 'self' app: blob:; connect-src 'self' app: blob: data:; media-src 'self' app: blob: mediastream:">
+<link rel="stylesheet" href="slide.css">
+<link rel="stylesheet" href="operator.css">
+</head>
+<body>
+<header class="topbar">
+  <div class="brand">Bible AI <span>Projector</span></div>
+
+  <button id="micBtn" class="mic" disabled title="Start or stop listening (M)">
+    <span class="mic-dot"></span><span id="micLabel">Loading…</span>
+  </button>
+  <div class="meter" title="Microphone level"><div id="meterFill"></div><div id="meterThresh"></div></div>
+  <div id="status" class="status">Starting…</div>
+
+  <div class="spacer"></div>
+
+  <label class="toggle" title="Put detected verses on the screen straight away">
+    <input type="checkbox" id="autoProject"> <span>Auto-project</span>
+  </label>
+  <label class="toggle" title="Recognise verses the preacher quotes without saying the reference">
+    <input type="checkbox" id="detectQuotes"> <span>Match quotes</span>
+  </label>
+  <select id="micSelect" title="Microphone"></select>
+  <button id="settingsBtn" class="ghost" title="Settings">Settings</button>
+</header>
+
+<main class="layout">
+  <!-- Left: search and browse -->
+  <section class="panel left">
+    <div class="search">
+      <input id="search" type="search" placeholder="Search: John 3:16, jn 3 16, or words…" autocomplete="off" spellcheck="false">
+      <kbd>/</kbd>
+    </div>
+    <div id="results" class="results">
+      <div class="hint">
+        Type a reference (<b>Rom 8:28</b>, <b>1 cor 13 4-7</b>) or words from a verse (<b>lamp unto my feet</b>), then press <b>Enter</b> to show the first result.
+      </div>
+    </div>
+    <div class="browse">
+      <select id="bookSelect"></select>
+      <select id="chapterSelect"></select>
+    </div>
+  </section>
+
+  <!-- Centre: what is on screen and the chapter -->
+  <section class="panel center">
+    <div class="live-head">
+      <span class="pill live" id="livePill">ON SCREEN</span>
+      <span id="liveLabel" class="live-label">Nothing yet</span>
+      <span id="liveSource" class="source"></span>
+    </div>
+    <div class="preview-wrap" id="previewWrap"><div class="preview-stage" id="previewStage"><div id="preview"></div></div></div>
+    <div class="controls">
+      <button id="prevBtn" title="Previous verse (←)">◀ Prev</button>
+      <button id="nextBtn" title="Next verse (→)">Next ▶</button>
+      <span class="sep"></span>
+      <button id="blankBtn" title="Black screen (B)">Blank</button>
+      <button id="clearBtn" title="Hide text, keep background (C)">Clear text</button>
+      <span class="sep"></span>
+      <button id="smallerBtn" title="Smaller text (-)">A−</button>
+      <button id="biggerBtn" title="Bigger text (+)">A+</button>
+    </div>
+    <div class="chapter-head"><span id="chapterTitle">Chapter</span><span class="muted">Click a verse to show it · Shift-click to show a range</span></div>
+    <ol id="chapter" class="chapter"></ol>
+  </section>
+
+  <!-- Right: what the app heard -->
+  <section class="panel right">
+    <div class="tabs">
+      <button class="tab active" data-tab="heard">Heard</button>
+      <button class="tab" data-tab="history">History</button>
+    </div>
+    <div id="heard" class="feed"><div class="hint">Press <b>Start listening</b>. Everything the app hears appears here, and detected verses are highlighted.</div></div>
+    <div id="history" class="feed hidden"></div>
+  </section>
+</main>
+
+<dialog id="settings" class="wide">
+  <form method="dialog">
+    <h2>Settings</h2>
+    <label>Projector screen
+      <select id="displaySelect"></select>
+    </label>
+    <div class="field">
+      <div class="field-label">Background picture</div>
+      <div id="bgGrid" class="bg-grid"></div>
+      <label class="row"><input type="checkbox" id="motion"> Gentle slow movement</label>
+    </div>
+    <label>Solid colour (when "No picture" is chosen)
+      <select id="themeSelect">
+        <option value="classic">Classic — black and gold</option>
+        <option value="blue">Royal blue</option>
+        <option value="green">Deep green</option>
+        <option value="light">Light parchment</option>
+      </select>
+    </label>
+    <label class="row"><input type="checkbox" id="verseNumbers"> Show verse numbers for ranges</label>
+    <label>Speech engine
+      <select id="deviceSelect">
+        <option value="wasm">CPU (works everywhere)</option>
+        <option value="webgpu">Graphics card (faster on newer laptops)</option>
+      </select>
+    </label>
+    <p class="muted" id="modelInfo"></p>
+    <h3>Keyboard shortcuts</h3>
+    <ul class="keys">
+      <li><kbd>M</kbd> start / stop listening</li>
+      <li><kbd>←</kbd> <kbd>→</kbd> previous / next verse</li>
+      <li><kbd>B</kbd> black screen · <kbd>C</kbd> clear text</li>
+      <li><kbd>/</kbd> search · <kbd>Enter</kbd> show first result</li>
+      <li><kbd>+</kbd> <kbd>−</kbd> text size</li>
+    </ul>
+    <div class="dialog-actions"><button value="close" class="primary">Done</button></div>
+  </form>
+</dialog>
+
+<script type="module" src="operator.js"></script>
+</body>
+</html>

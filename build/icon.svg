@@ -1,0 +1,32 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1024 1024" width="1024" height="1024">
+  <defs>
+    <linearGradient id="bg" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#1f3f74"/><stop offset="1" stop-color="#0b1730"/>
+    </linearGradient>
+    <radialGradient id="glow" cx="0.5" cy="0.42" r="0.45">
+      <stop offset="0" stop-color="#ffe7a8" stop-opacity="0.55"/><stop offset="1" stop-color="#ffe7a8" stop-opacity="0"/>
+    </radialGradient>
+    <linearGradient id="page" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#fff8e6"/><stop offset="1" stop-color="#ecd9ac"/>
+    </linearGradient>
+  </defs>
+  <rect x="64" y="64" width="896" height="896" rx="200" fill="url(#bg)"/>
+  <circle cx="512" cy="430" r="380" fill="url(#glow)"/>
+  <!-- light rays -->
+  <g stroke="#e3b85b" stroke-width="22" stroke-linecap="round" opacity="0.9">
+    <line x1="512" y1="170" x2="512" y2="250"/>
+    <line x1="360" y1="215" x2="398" y2="285"/>
+    <line x1="664" y1="215" x2="626" y2="285"/>
+    <line x1="250" y1="315" x2="315" y2="355"/>
+    <line x1="774" y1="315" x2="709" y2="355"/>
+  </g>
+  <!-- open book -->
+  <path d="M512 430 C 440 380, 330 370, 230 395 L 230 735 C 330 710, 440 720, 512 770 Z" fill="url(#page)"/>
+  <path d="M512 430 C 584 380, 694 370, 794 395 L 794 735 C 694 710, 584 720, 512 770 Z" fill="url(#page)"/>
+  <path d="M512 430 L 512 770" stroke="#c99a3d" stroke-width="10"/>
+  <g stroke="#c9b27e" stroke-width="12" stroke-linecap="round" fill="none">
+    <path d="M290 470 C 350 458, 410 462, 462 480"/><path d="M290 535 C 350 523, 410 527, 462 545"/><path d="M290 600 C 350 588, 410 592, 462 610"/>
+    <path d="M562 480 C 614 462, 674 458, 734 470"/><path d="M562 545 C 614 527, 674 523, 734 535"/><path d="M562 610 C 614 592, 674 588, 734 600"/>
+  </g>
+  <path d="M230 735 C 330 710, 440 720, 512 770 C 584 720, 694 710, 794 735 L 794 765 C 694 742, 584 752, 512 800 C 440 752, 330 742, 230 765 Z" fill="#e3b85b"/>
+</svg>
