@@ -287,7 +287,7 @@ speech.addEventListener('speech', (e) => {
 
 speech.addEventListener('timing', (e) => {
   const rtf = e.detail.ms / 1000 / e.detail.seconds;
-  if (speech.listening) setStatus(`Listening · ${e.detail.seconds.toFixed(1)} s of speech read in ${(e.detail.ms / 1000).toFixed(1)} s${rtf > 0.9 ? ' (laptop is struggling — try the Tiny model)' : ''}`);
+  if (speech.listening) setStatus(`Listening · ${e.detail.seconds.toFixed(1)} s of speech read in ${(e.detail.ms / 1000).toFixed(1)} s${rtf > 0.9 ? ' (laptop is busy — close other programs)' : ''}`);
 });
 
 speech.addEventListener('text', async (e) => {
@@ -465,5 +465,9 @@ async function runSelfTest() {
   while ((speech.busy || speech.queue.length) && Date.now() - t0 < 120000) await new Promise((r) => setTimeout(r, 250));
   await new Promise((r) => setTimeout(r, 1500));
   report.history = state.history.map((h) => `${h.label} [${h.source}]`).reverse();
+  if (state.selfTestSettings) {
+    $('settingsBtn').click();
+    await new Promise((r) => setTimeout(r, 1200));
+  }
   await api.invoke('selftest-done', report);
 }

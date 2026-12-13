@@ -101,6 +101,7 @@ function publicState() {
     displays: listDisplays(),
     model: activeModel(),
     selfTest: SELFTEST.map((f) => `app://bible/test/fixtures/${path.basename(f)}`),
+    selfTestSettings: !!process.env.BIBLE_AI_SELFTEST_SETTINGS,
   };
 }
 
