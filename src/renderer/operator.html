@@ -29,6 +29,12 @@
   <button id="settingsBtn" class="ghost" title="Settings">Settings</button>
 </header>
 
+<div id="updateBar" class="update-bar hidden">
+  <span id="updateText"></span>
+  <button id="updateAction" class="primary"></button>
+  <button id="updateDismiss" class="ghost" title="Hide until next time">Later</button>
+</div>
+
 <main class="layout">
   <!-- Left: search and browse -->
   <section class="panel left">
@@ -107,6 +113,11 @@
       </select>
     </label>
     <p class="muted" id="modelInfo"></p>
+    <div class="version-row">
+      <span id="versionInfo" class="muted"></span>
+      <button type="button" id="checkUpdateBtn">Check for updates</button>
+    </div>
+    <p class="muted" id="updateInfo"></p>
     <h3>Keyboard shortcuts</h3>
     <ul class="keys">
       <li><kbd>M</kbd> start / stop listening</li>

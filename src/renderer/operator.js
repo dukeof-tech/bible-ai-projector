@@ -427,11 +427,59 @@ document.addEventListener('keydown', (e) => {
   e.preventDefault();
 });
 
+// ---------------------------------------------------------------- updates
+let updateDismissed = null;
+function renderUpdate(u) {
+  if (!u) return;
+  const bar = $('updateBar');
+  const isMac = navigator.platform.toLowerCase().includes('mac');
+  let text = '';
+  let action = '';
+  if (u.state === 'ready') {
+    text = `Version ${u.version} is ready. It will install automatically when you close the app.`;
+    action = 'Restart and update now';
+  } else if (u.state === 'available') {
+    text = `Version ${u.version} of Bible AI Projector is available.`;
+    action = isMac ? 'Download update' : 'Get update';
+  }
+  const show = !!text && updateDismissed !== `${u.state}:${u.version}`;
+  bar.classList.toggle('hidden', !show);
+  if (show) {
+    $('updateText').textContent = text;
+    $('updateAction').textContent = action;
+  }
+  const info = {
+    checking: 'Checking for updates…',
+    none: 'You have the latest version.',
+    downloading: `Downloading version ${u.version}… ${u.progress || 0}%`,
+    ready: `Version ${u.version} will install when you close the app.`,
+    available: `Version ${u.version} is available.`,
+    error: u.message,
+    dev: u.message,
+  }[u.state];
+  $('updateInfo').textContent = info || '';
+  $('versionInfo').textContent = `Version ${u.current}`;
+}
+$('updateAction').addEventListener('click', () => {
+  if (state.update?.state === 'ready' && !confirm('The app will close, update and reopen. Do this only when no verse needs to be on screen. Continue?')) return;
+  api.invoke('install-update');
+});
+$('updateDismiss').addEventListener('click', () => {
+  updateDismissed = `${state.update.state}:${state.update.version}`;
+  $('updateBar').classList.add('hidden');
+});
+$('checkUpdateBtn').addEventListener('click', async () => renderUpdate(await api.invoke('check-update')));
+api.on('update', (u) => {
+  if (state) state.update = u;
+  renderUpdate(u);
+});
+
 // ---------------------------------------------------------------- start
 api.on('state', applyState);
 api.on('detection', () => {}); // shown via the transcript reply
 (async () => {
   applyState(await api.invoke('get-state'));
+  renderUpdate(state.update);
   await initBooks();
   await listMics();
   if (state.model) {
@@ -465,6 +513,7 @@ async function runSelfTest() {
   while ((speech.busy || speech.queue.length) && Date.now() - t0 < 120000) await new Promise((r) => setTimeout(r, 250));
   await new Promise((r) => setTimeout(r, 1500));
   report.history = state.history.map((h) => `${h.label} [${h.source}]`).reverse();
+  report.update = state.update;
   if (state.selfTestSettings) {
     $('settingsBtn').click();
     await new Promise((r) => setTimeout(r, 1200));

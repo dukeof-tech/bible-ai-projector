@@ -7,7 +7,8 @@ It works on Windows and Mac laptops, entirely offline.
 - **Or just read or quote the verse:** "the Lord is my shepherd, I shall not want" puts Psalm 23:1 on screen.
 - **Follows along:** reading on through a passage moves to the next verse automatically, and "verse 19", "next verse" and "previous verse" work too.
 - **Calm picture backgrounds:** 8 built-in scenes with a gentle slow drift, or add your church's own photos.
-- **No internet needed during service.** Speech recognition runs on the laptop itself, and no audio ever leaves the computer.
+- **No internet needed during service.** Speech recognition runs on the laptop itself, and no audio ever leaves the computer. The only online feature is the optional update check, which runs when the app opens.
+- **Updates itself:** Windows installs new versions when the app is closed; Macs get a download banner.
 - Includes the **King James Version** (public domain).
 
 ![Projector screen](docs/projector.png)
@@ -18,7 +19,8 @@ It works on Windows and Mac laptops, entirely offline.
 
 ## Install
 
-Download the latest installer from the [Releases](../../releases) page.
+Download the latest installer from the public downloads page:
+**https://github.com/dukeof-tech/bible-ai-projector-releases/releases/latest**
 
 ### Windows
 1. Run `Bible-AI-Projector-…-windows-setup.exe`.
@@ -29,6 +31,13 @@ Download the latest installer from the [Releases](../../releases) page.
 2. Drag **Bible AI Projector** into Applications.
 3. The first time, **right-click the app → Open → Open**, because the app is not notarised by Apple yet. If macOS still blocks it, go to System Settings → Privacy & Security and click **Open Anyway**.
 4. Allow microphone access when asked.
+
+### Updates
+
+When the app opens and the laptop has internet, it checks the downloads page for a newer version. With no internet, as during most services, it skips the check quietly.
+- **Windows:** the update downloads in the background and installs **the next time the app is closed**, so it never interrupts a service. A banner offers **Restart and update now** if you'd rather update immediately.
+- **Mac:** a banner says a new version is available and offers **Download update**. Open the downloaded `.dmg` and drag the app into Applications again. This step is manual because Macs only allow self-updating for apps signed with an Apple Developer ID.
+- **Check by hand:** go to **Settings → Check for updates**.
 
 ---
 
@@ -106,7 +115,19 @@ npm run dist:win   # dist/Bible-AI-Projector-<version>-windows-setup.exe
 npm run dist:mac   # dist/Bible-AI-Projector-<version>-mac-x64.dmg and -arm64.dmg
 ```
 
-To release through GitHub, push a tag such as `v0.1.0`. The **Build installers** workflow builds the Windows and Mac installers and attaches them to a GitHub Release. You can also run it by hand from the Actions tab.
+### Releasing an update
+
+1. Bump `"version"` in `package.json`, for example to `0.2.1`, and commit.
+2. Push a matching tag:
+   ```bash
+   git tag v0.2.1 && git push origin main v0.2.1
+   ```
+3. The **Build installers** workflow builds the Windows and Mac installers and publishes them, with the `latest.yml` update files, to the public repo [`bible-ai-projector-releases`](https://github.com/dukeof-tech/bible-ai-projector-releases/releases). Installed apps pick the update up from there.
+
+One-time setup for step 3: the workflow needs a repository secret named `RELEASES_TOKEN`, a fine-grained GitHub token with **Contents: Read and write** access to `bible-ai-projector-releases` only. Without it, the installers are still built and attached to the workflow run, but they aren't published.
+
+To test the update banner without releasing, pretend to be an older version:
+`BIBLE_AI_FAKE_VERSION=0.1.0 "dist/mac/Bible AI Projector.app/Contents/MacOS/Bible AI Projector"`
 
 Other speech models: `npm run download-model -- moonshine-tiny` is faster for very old laptops, and `whisper-base` suits 4+ core laptops. Each one becomes the active model when downloaded.
 

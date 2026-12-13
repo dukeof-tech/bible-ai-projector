@@ -7,6 +7,7 @@ const { Bible } = require('./core/bible');
 const { QuoteMatcher } = require('./core/quote-matcher');
 const { Detector } = require('./core/detector');
 const { parseReferences } = require('./core/reference-parser');
+const { Updater } = require('./updater');
 
 const ROOT = path.join(__dirname, '..');
 const SERVED = ['src/renderer', 'models'];
@@ -21,7 +22,7 @@ protocol.registerSchemesAsPrivileged([
   { scheme: 'app', privileges: { standard: true, secure: true, supportFetchAPI: true, corsEnabled: true, stream: true } },
 ]);
 
-let bible, matcher, detector;
+let bible, matcher, detector, updater;
 let operatorWin = null;
 let projectorWin = null;
 
@@ -102,6 +103,8 @@ function publicState() {
     settings,
     displays: listDisplays(),
     model: activeModel(),
+    version: app.getVersion(),
+    update: updater ? updater.status : null,
     selfTest: SELFTEST.map((_f, i) => `app://bible/selftest/${i}`),
     selfTestSettings: !!process.env.BIBLE_AI_SELFTEST_SETTINGS,
   };
@@ -254,6 +257,8 @@ function registerIpc() {
   });
   ipcMain.handle('projector-fullscreen', () => placeProjector());
   ipcMain.handle('list-backgrounds', () => listBackgrounds());
+  ipcMain.handle('check-update', () => updater.check(true));
+  ipcMain.handle('install-update', () => updater.install());
   ipcMain.handle('add-background', async () => {
     const res = await dialog.showOpenDialog(operatorWin, {
       title: 'Choose a background picture',
@@ -359,8 +364,10 @@ app.whenReady().then(async () => {
     } catch {}
   }
 
+  updater = new Updater((status) => broadcast('update', status));
   registerIpc();
   createWindows();
+  updater.start();
   screen.on('display-added', () => {
     placeProjector();
     pushState();

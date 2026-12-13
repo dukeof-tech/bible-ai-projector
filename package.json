@@ -1,7 +1,7 @@
 {
   "name": "bible-ai-projector",
   "productName": "Bible AI Projector",
-  "version": "0.1.0",
+  "version": "0.2.0",
   "description": "Offline Bible verse projection for church services with voice activation (KJV).",
   "main": "src/main.js",
   "scripts": {
@@ -77,6 +77,17 @@
       "createDesktopShortcut": true,
       "shortcutName": "Bible AI Projector",
       "artifactName": "Bible-AI-Projector-${version}-windows-setup.${ext}"
-    }
+    },
+    "publish": [
+      {
+        "provider": "github",
+        "owner": "dukeof-tech",
+        "repo": "bible-ai-projector-releases",
+        "releaseType": "release"
+      }
+    ]
+  },
+  "dependencies": {
+    "electron-updater": "^6.8.11"
   }
 }

@@ -127,3 +127,8 @@ dialog.wide { width: 620px; max-height: 90vh; }
 .bg-tile.none.on, .bg-tile.add:hover { border-color: var(--accent); }
 .bg-tile .del { position: absolute; top: 3px; right: 3px; width: 20px; height: 20px; padding: 0; border-radius: 50%; font-size: 12px; line-height: 18px; background: rgba(0, 0, 0, 0.6); border: 0; display: none; }
 .bg-tile:hover .del { display: block; }
+
+.update-bar { display: flex; align-items: center; gap: 12px; padding: 8px 14px; background: #2a2212; border-bottom: 1px solid #5a4620; color: #f3dfae; font-size: 13px; }
+.update-bar #updateText { flex: 1; }
+.update-bar button { padding: 5px 12px; }
+.version-row { display: flex; align-items: center; justify-content: space-between; gap: 10px; margin-top: 4px; }

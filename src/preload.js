@@ -4,8 +4,9 @@ const INVOKE = new Set([
   'get-state', 'get-chapter', 'get-books', 'search', 'show', 'step', 'blank', 'clear',
   'set-settings', 'projector-fullscreen', 'transcript', 'selftest-done',
   'list-backgrounds', 'add-background', 'remove-background',
+  'check-update', 'install-update',
 ]);
-const EVENTS = new Set(['state', 'detection']);
+const EVENTS = new Set(['state', 'detection', 'update']);
 
 contextBridge.exposeInMainWorld('api', {
   invoke: (channel, payload) => {
